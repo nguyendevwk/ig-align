@@ -52,8 +52,8 @@ All experiments are evaluated across **5 pre-registered cryptographic SHA-256 se
 ```bash
 git clone https://github.com/nguyendevwk/ig-align.git
 cd ig-align
-pip install -e ".[dev]"          # CPU verification, statistics & plotting
-# pip install -e ".[gpu,dev]"    # Full CUDA benchmark execution
+pip install -r requirements.txt && pip install -e . --no-deps        # Exact pinned CPU verification & plotting
+# pip install -r requirements-gpu.txt && pip install -e . --no-deps # Exact pinned CUDA benchmark execution
 ```
 
 ### 2. Verify All Published Results (0-GPU, < 60 seconds)

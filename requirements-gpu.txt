@@ -1,0 +1,10 @@
+# Exact pinned GPU benchmark reproduction dependencies (Tesla T4 verified, CUDA 13.0 / cu128 compatible)
+# On a fresh Linux workstation with CUDA, install PyTorch from the official index URL first if needed:
+#   pip install torch==2.11.0 torchvision==0.26.0 --index-url https://download.pytorch.org/whl/cu130
+-r requirements.txt
+torch==2.11.0
+torchvision==0.26.0
+timm==1.0.30
+scikit-learn==1.6.1
+nibabel==5.4.2
+nvidia-ml-py==13.615.71
