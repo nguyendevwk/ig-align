@@ -3,6 +3,56 @@
 schema_version: 1
 protocol_name: ig_align_benchmark_v1
 model_name: IG-Align
+model_id: IG-Align
+
+# Dimensionless site-invariant degradation descriptor (used by ablation baseline variants)
+site_invariant_descriptor:
+  in_dim: 2
+  clip_min: -3.0
+  clip_max: 10.0
+
+# Optional post-ViT tangent-orthogonal adapter config (used only by ablation comparison B2)
+geometric_peft:
+  adapter_class: TangentOrthogonalSphericalAdapter
+  dim: 384
+  bottleneck: 192
+  rank: 16
+  theta_max: 0.08
+  beta_max: 0.80
+  clip_eps: 1.0
+  gate_hidden: 16
+  gate_in_dim: 2
+  alpha_bias_init: -2.0
+  beta_head_std: 0.05
+  max_total_params: 200000
+  actual_trainable_params: 160834
+  epochs: 6
+  batch_size: 32
+  max_train_slices_per_epoch: 1024
+  tokens_per_slice: 16
+  ring_buffer_capacity: 4096
+  lr: 3.0e-4
+  weight_decay: 1.0e-4
+  lambda_inv: 1.0
+  lambda_anc: 0.0
+  lambda_loc: 0.8
+  lambda_scale: 1.0
+  lambda_dist_preserve_pert: 2.0
+  lambda_tail_normal: 0.0
+  tail_normal_quantile: 0.75
+  m_loc: 0.22
+  tau0: 0.05
+  huber_delta: 0.25
+  train_degradations:
+    - {kind: rician, levels: [1, 2, 3]}
+    - {kind: blur, levels: [1]}
+  excluded_ood_degradations:
+    - poisson_gaussian
+    - speckle
+    - kspace_rician
+    - motion
+    - kspace_motion
+    - bias
 
 # Zero-manual-weight two-stage architecture:
 #   Stage 1 (Pre-ViT): Quadrature-gated ROI-masked 4-level orthonormal TI-db2 + closed-form NLF v(I) = a*I + b
