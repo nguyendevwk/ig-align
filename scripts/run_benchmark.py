@@ -23,7 +23,7 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 def _run(cmd: Sequence[str], *, dry_run: bool = False) -> None:
     env = os.environ.copy()
     env["PYTHONPATH"] = str(REPO_ROOT / "src") + os.pathsep + str(REPO_ROOT)
-    env.setdefault("PYTORCH_CUDA_ALLOC_CONF", "expandable_segments:True")
+    env.setdefault("PYTORCH_ALLOC_CONF", "expandable_segments:True")
     printable = " ".join(str(x) for x in cmd)
     print(f"[ig-align] >>> {printable}", flush=True)
     if dry_run:

@@ -1,20 +1,27 @@
 #!/usr/bin/env python3
-"""Official dataset download, checksum verification, and split-manifest audit CLI.
+"""Official dataset download, checksum verification, extraction, and split-manifest audit CLI.
 
 No third-party patient images are bundled in this repository. This script:
   1. Fetches metadata-only split manifests from `nguyendevwk/ig-align-results`.
   2. Verifies zero patient overlap across BraTS2021 and UCSF-PDGM splits.
-  3. Optionally downloads open-access official archives (`--download-open`).
-  4. Prints exact official DOI instructions for credentialed cohorts (WMH 2017, UCSF-PDGM).
+  3. With `--download-open`: downloads `BraTS2021.tar.gz` from official Zenodo DOI
+     `10.5281/zenodo.12677223`, verifies MD5/SHA-256, extracts raw PNGs to
+     `data/medianomaly/BraTS2021/`, and constructs `data/prepared_brats2021/`
+     (`reference/{patient_id}/{slice_id}_{flair,wt}.npy` + `slices.csv`) strictly
+     guided by `manifests/splits/brats2021_splits.csv`.
+  4. Prints exact official DOI instructions for credentialed cohorts.
   5. Writes structured provenance logs to `logs/data_provenance.json` and `.jsonl`.
 """
 from __future__ import annotations
 
 import argparse
 import csv
+import tarfile
 import urllib.request
 from pathlib import Path
 
+import numpy as np
+from PIL import Image
 import yaml
 
 from ig_align.logging_utils import DataProvenanceLogger
@@ -25,12 +32,74 @@ def _read_patients(csv_path: Path) -> set[str]:
         return {r["patient_id"] for r in csv.DictReader(f) if r.get("patient_id")}
 
 
+def _build_prepared_brats2021(raw_root: Path, split_csv: Path, out_dir: Path) -> int:
+    """Construct `prepared_brats2021/` matching `_load_prepared_split` layout."""
+    ref_dir = out_dir / "reference"
+    ref_dir.mkdir(parents=True, exist_ok=True)
+    out_rows: list[dict[str, str]] = []
+    with split_csv.open(encoding="utf-8") as f:
+        rows = list(csv.DictReader(f))
+
+    missing = 0
+    for r in rows:
+        pid = r["patient_id"]
+        sid = r["slice_id"]
+        pidx = r["published_index"]
+        m_orig = r["mask_origin"]
+        if m_orig == "zero_from_published_normal_category":
+            flair_p = raw_root / "test" / "normal" / f"{pid}_flair_{pidx}.png"
+            seg_p = None
+        else:
+            flair_p = raw_root / "test" / "tumor" / f"{pid}_flair_{pidx}.png"
+            seg_p = raw_root / "test" / "annotation" / f"{pid}_seg_{pidx}.png"
+
+        if not flair_p.is_file() or (seg_p is not None and not seg_p.is_file()):
+            missing += 1
+            continue
+
+        arr = np.asarray(Image.open(flair_p).convert("L"), dtype=np.float32)
+        if seg_p is not None:
+            mk = (np.asarray(Image.open(seg_p).convert("L"), dtype=np.uint8) > 0).astype(np.uint8)
+        else:
+            mk = np.zeros_like(arr, dtype=np.uint8)
+
+        pdir = ref_dir / pid
+        pdir.mkdir(parents=True, exist_ok=True)
+        rel_img = f"reference/{pid}/{sid}_flair.npy"
+        rel_mk = f"reference/{pid}/{sid}_wt.npy"
+        np.save(out_dir / rel_img, arr)
+        np.save(out_dir / rel_mk, mk)
+
+        out_rows.append({
+            "patient_id": pid,
+            "slice_id": sid,
+            "axial_index": r["axial_index"],
+            "split": r["split"],
+            "published_index": pidx,
+            "mask_origin": m_orig,
+            "image_path": rel_img,
+            "mask_path": rel_mk,
+            "tumor_pixels": str(int(mk.sum())),
+            "region_count": r.get("region_count", "0"),
+            "train_eligible": r.get("train_eligible", "0"),
+        })
+
+    if missing:
+        raise FileNotFoundError(f"Missing {missing} expected BraTS2021 PNG files under {raw_root}")
+
+    with (out_dir / "slices.csv").open("w", newline="", encoding="utf-8") as f:
+        wr = csv.DictWriter(f, fieldnames=list(out_rows[0].keys()))
+        wr.writeheader()
+        wr.writerows(out_rows)
+    return len(out_rows)
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description="Prepare and verify official datasets & split manifests.")
     ap.add_argument("--config", type=Path, default=Path("configs/cohorts.yaml"))
     ap.add_argument("--data-dir", type=Path, default=Path("data"))
     ap.add_argument("--local-manifests-dir", type=Path, default=None)
-    ap.add_argument("--download-open", action="store_true", help="Download open-access BraTS2021 Zenodo archive.")
+    ap.add_argument("--download-open", action="store_true", help="Download, verify, extract, and prepare BraTS2021 from official Zenodo DOI.")
     ap.add_argument("--provenance-log", type=Path, default=Path("logs/data_provenance.json"))
     args = ap.parse_args()
 
@@ -87,7 +156,23 @@ def main() -> None:
             expected_sha256=b_cfg["expected_sha256"],
             official_doi=b_cfg["official_doi"],
         )
-        print(f"BraTS2021 archive verified={res['verified']} (md5_match={res['md5_match']}, sha256_match={res['sha256_match']})")
+        print(f"BraTS2021 archive verified={res['verified']} (md5_match={res['md5_match']}, sha256_match={res['sha256_match']})", flush=True)
+        if not res["verified"]:
+            raise RuntimeError(f"Checksum verification failed for {dst}: {res}")
+
+        med_parent = args.data_dir / "medianomaly"
+        raw_root = med_parent / "BraTS2021"
+        if not (raw_root / "train").is_dir():
+            med_parent.mkdir(parents=True, exist_ok=True)
+            print(f"Extracting {dst} -> {med_parent} ...", flush=True)
+            with tarfile.open(dst, "r:gz") as tf:
+                tf.extractall(med_parent)
+
+        prep_dir = args.data_dir / "prepared_brats2021"
+        if not (prep_dir / "slices.csv").is_file():
+            print(f"Building {prep_dir} from {br_csv} ...", flush=True)
+            n_built = _build_prepared_brats2021(raw_root, br_csv, prep_dir)
+            print(f"Built {n_built} slices in {prep_dir}", flush=True)
 
     print("\nOfficial external dataset acquisition instructions:")
     for name, info in cfg["datasets"].items():
