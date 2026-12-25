@@ -1,0 +1,12 @@
+# Core CPU verification & plotting dependencies
+numpy>=1.26
+scipy>=1.12
+pyyaml>=6.0
+pillow>=10.0
+scikit-image>=0.22
+PyWavelets>=1.5
+matplotlib>=3.8
+huggingface_hub>=0.23
+
+# For GPU benchmark reproduction, install additionally:
+# pip install -e ".[gpu]"

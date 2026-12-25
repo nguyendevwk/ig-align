@@ -1,0 +1,82 @@
+# Official Dataset Registry & Integrity Checksums (Zero Third-Party Image Redistribution)
+schema_version: 1
+hf_manifests_repo: nguyendevwk/ig-align-results
+
+datasets:
+  brats2021:
+    tier: 1
+    modality: "Brain FLAIR MRI (2D axial, uint8 PNG 208x208)"
+    access: open
+    official_doi: "10.5281/zenodo.12677223"
+    download_url: "https://zenodo.org/records/12677223/files/BraTS2021.tar.gz"
+    expected_md5: "237f2aee77e099f7483808ddec49a57c"
+    expected_sha256: "bcaaa78d21ba3f15e818df1ec1ead7b653e80a1dbb194ee2c5f97c5ca87bb98b"
+    split_manifest: "manifests/splits/brats2021_splits.csv"
+    counts: {train_normal: 4211, val_patients: 40, test_patients: 40}
+
+  ucsf_pdgm:
+    tier: 1
+    modality: "Brain FLAIR MRI (3D NIfTI float32, 1.0x1.0 mm^2 in-plane, dz=5.0 mm)"
+    access: open_with_attribution
+    official_source: "https://huggingface.co/datasets/MedOtter/UCSF-PDGM"
+    pinned_git_sha1: "e9372219cf1cd2fdd52260cd45f7514b4aa7638e"
+    cohort1_manifest: "manifests/splits/ucsf_cohort1_40.csv"
+    cohort2_manifest: "manifests/splits/ucsf_cohort2_60.csv"
+    counts: {cohort1_patients: 40, cohort2_patients: 60}
+
+  isles2022:
+    tier: 2
+    modality: "Ischemic Stroke FLAIR MRI (3D NIfTI canonical 2x2x2 mm)"
+    access: open
+    license: "CC-BY-4.0"
+    official_doi: "10.5281/zenodo.7153326"
+    expected_md5: "302ee280373cdd5c190ab763d72a7a50"
+    split_manifest: "manifests/splits/isles2022_40.csv"
+    counts: {patients: 40, slices: 2413}
+
+  wmh2017:
+    tier: 2
+    modality: "White Matter Hyperintensities FLAIR MRI (3D NIfTI float32, HD-BET)"
+    access: registration_required
+    official_doi: "10.34894/AECRSD"
+    expected_manifest_md5: "eabdc235eb07280cb6586325755efa8d"
+    split_manifest: "manifests/splits/wmh2017_40.csv"
+    counts: {patients: 40, slices: 2552}
+
+  braintumor:
+    tier: 3
+    modality: "Brain Tumor MRI (2D grayscale JPEG 208x208)"
+    access: open
+    official_doi: "10.5281/zenodo.12677223"
+    expected_md5: "ab6482f646262fc4669b0135d80a0482"
+    counts: {train: 1000, calib: 360, test: 840}
+
+  lag:
+    tier: 3
+    modality: "Retinal Fundus Glaucoma (2D RGB JPEG 208x208)"
+    access: open
+    official_doi: "10.1109/CVPR.2019.01082"
+    expected_md5: "0b4034ae8d5275f7723a512adb218f86"
+    counts: {train: 1500, calib: 486, test: 1136}
+
+  rsna:
+    tier: 3
+    modality: "Chest Radiograph Pneumonia (2D grayscale PNG 208x208)"
+    access: open
+    official_doi: "10.1148/ryai.2019180041"
+    expected_md5: "5d6b85ce4b2daad8f1760eb23c050a7d"
+    counts: {train: 1500, calib: 600, test: 1400}
+
+official_baseline_repos:
+  MedIAnomaly:
+    url: "https://github.com/caiyu6666/MedIAnomaly.git"
+    commit_sha: "507201cb8e604b7d970c388784f55c06bb32d013"
+  BMAD:
+    url: "https://github.com/DorisBao/BMAD.git"
+    commit_sha: "5b6d583898b0a53c72aaebfa9a3f075c126e1bd5"
+  AnomalyDINO:
+    url: "https://github.com/dammsi/AnomalyDINO.git"
+    commit_sha: "dd35b0f1f6ff6146d196fe4efd3457a58ebcb1e0"
+  anomalydino-dpmm:
+    url: "https://github.com/NicoSchulthess/anomalydino-dpmm.git"
+    commit_sha: "ad04e6bb97e1998f72f94ffaf4480d1b01baa3f2"

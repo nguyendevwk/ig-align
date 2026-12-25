@@ -1,0 +1,46 @@
+# Reproducibility Guide
+
+This document maps every headline result, statistical audit, and dataset manifest to its exact raw file in [`nguyendevwk/ig-align-results`](https://huggingface.co/datasets/nguyendevwk/ig-align-results) and verification/execution command.
+
+## 1. Public Raw Results & Manifests
+
+All raw numerical outputs and metadata-only split manifests are published with SHA-256 checksums (`checksums_sha256.json`) at:
+- `https://huggingface.co/datasets/nguyendevwk/ig-align-results`
+
+| Result Category | Published File (`nguyendevwk/ig-align-results`) | Verification / Runner Command |
+| --- | --- | --- |
+| Primary 5-seed glioma results (11 degradations, `n = 140`) | `results/glioma_main_5seed.json`, `results/glioma_per_patient.csv` | `python scripts/verify_results.py` / `python scripts/run_benchmark.py --task glioma_holdout` |
+| Friedman–Nemenyi (4/4 & 6/6) & RM-ANOVA (GG) | `results/glioma_statistics.json` | `python scripts/verify_results.py` |
+| 3D UCSF-PDGM (`n = 100`) & empty-mask audit | `results/glioma_3d_ucsf.json` | `python scripts/verify_results.py` |
+| 14-variant orthogonal ablation (5 seeds) | `results/ablation_components_5seed.json` | `python scripts/run_benchmark.py --task ablation` |
+| 12 international SOTA baselines & parity (5/5 seeds) | `results/baselines_sota_5seed.json` | `python benchmarks/baseline_suite.py --clone-repos` |
+| Zero-retrain Wavelet TI-db2 rescue on U-Net DAE (5 seeds) | `results/dae_plugplay_5seed.json` | Verified in `nguyendevwk/ig-align-results` |
+| Tier 2 cross-pathology (`ISLES 2022`, `WMH 2017`, 5 seeds) | `results/cross_pathology_5seed.json` | Verified in `nguyendevwk/ig-align-results` |
+| Tier 3 cross-modality (`BrainTumor`, `LAG`, `RSNA`, 5 seeds) | `results/cross_modality_5seed.json` | Verified in `nguyendevwk/ig-align-results` |
+| Multi-budget RCPS-WSR & Theorem 1 `W1` audit | `results/conformal_risk_and_w1.json` | `python scripts/plot_figures.py` |
+| TOST ($\pm 0.02$) equivalence audit (25 variants) | `results/sensitivity_tost_25variants.json` | `python scripts/verify_results.py` |
+| Isolated Tesla T4 VRAM / latency / NVML energy | `results/compute_energy_profile.csv` | `python scripts/plot_figures.py` |
+| Official DOIs & MD5 / SHA-1 / SHA-256 digests | `manifests/dataset_provenance.json` | `python scripts/prepare_datasets.py` |
+| Cryptographic seeds & locked constants | `manifests/locked_parameters.json` | `configs/default.yaml` |
+| Metadata-only patient/slice split manifests | `manifests/splits/*.csv` | `python scripts/prepare_datasets.py` |
+
+## 2. Official Dataset Licensing & Acquisition
+
+Third-party medical images are **not redistributed**. Download each cohort directly from its official release:
+
+1. **BraTS2021 (MedIAnomaly 2D):** Zenodo `10.5281/zenodo.12677223` (`MD5: 237f2aee77e099f7483808ddec49a57c`)
+2. **UCSF-PDGM:** Hugging Face `MedOtter/UCSF-PDGM`, pinned Git SHA-1 `e9372219cf1cd2fdd52260cd45f7514b4aa7638e`
+3. **ISLES 2022:** Zenodo `10.5281/zenodo.7153326` (`CC-BY-4.0`, `MD5: 302ee280373cdd5c190ab763d72a7a50`)
+4. **MICCAI WMH 2017:** DataverseNL `10.34894/AECRSD` (registration required; all 80 NIfTI SHA-256 digests recorded in `manifests/dataset_provenance.json`)
+5. **BrainTumor / LAG / RSNA:** See DOIs and MD5 checksums in `configs/cohorts.yaml`
+
+## 3. Execution Scope Note
+
+- `scripts/verify_results.py` and `scripts/plot_figures.py` perform full end-to-end **CPU-only verification** against the published raw results hosted on Hugging Face.
+- `benchmarks/glioma_holdout.py` and `benchmarks/ablation_study.py` execute full GPU training-free calibration, memory bank construction, OOF scoring, post-processing, and locked evaluation when official BraTS2021 data is prepared.
+- `benchmarks/baseline_suite.py`, `cross_pathology.py`, `cross_modality.py`, `sensitivity_tost.py`, and `resource_profile.py` register pinned upstream repos, protocols, and structured `RunLogger` manifests linking directly to the complete published 5-seed raw outputs in `nguyendevwk/ig-align-results`.
+
+## 4. Cryptographic Seeds
+
+All multi-seed runs use five fixed SHA-256-derived seeds (`configs/default.yaml`):
+`[521809, 700307, 369651, 472893, 204814]` (primary single-seed anchor: `521809`).

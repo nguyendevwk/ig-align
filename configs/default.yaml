@@ -1,0 +1,102 @@
+# IG-Align Locked Canonical Configuration
+# Pre-registered 5 cryptographic SHA-256 seeds (zero default seed-42 bias).
+schema_version: 1
+protocol_name: ig_align_benchmark_v1
+model_name: IG-Align
+
+# Zero-manual-weight two-stage architecture:
+#   Stage 1 (Pre-ViT): Quadrature-gated ROI-masked 4-level orthonormal TI-db2 + closed-form NLF v(I) = a*I + b
+#   Stage 2 (Post-ViT): Analytical SVD Orthogonal Procrustes Lie-geodesic R(g) = exp(g * log(R*)) in SO(384)
+#   Manual loss weights: 0 (empty set), SGD epochs: 0.
+proposed_two_stage:
+  architecture_class: TwoStageIGAlignExtractor
+  clean_quantile: 0.98
+  wavelet_family: db2
+  wavelet_levels: 4
+  n_shifts: 4
+  use_nlf: true
+  stage2_mode: closed_form_procrustes
+  procrustes_deg_kind: rician
+  procrustes_deg_level: 3
+  procrustes_max_slices: 512
+  geodesic_quantization_levels: 50
+  lie_algebra_dof: 73536
+  manual_loss_weights_count: 0
+
+# Pre-registered cryptographic SHA-256 seeds
+seeds: [521809, 700307, 369651, 472893, 204814]
+primary_single_seed: 521809
+
+# Data directories (populated by scripts/prepare_datasets.py)
+data_root: data
+med_brats_root: data/medianomaly/BraTS2021
+med_brats_archive: data/sources/BraTS2021-MedIAnomaly.tar.gz
+cohort_v2_dir: data/prepared_brats2021
+external_ucsf_dir: data/prepared_ucsf_pdgm_cohort1
+external_ucsf_fresh_dir: data/prepared_ucsf_pdgm_cohort2
+isles2022_dir: data/prepared_isles2022
+wmh2017_dir: data/prepared_wmh2017
+
+# Input geometry & ROI extraction
+input_size: [208, 208]
+intensity_scale: 255.0
+foreground_threshold: 0.0
+roi_method: four_corner_flood_fill
+imagenet_mean: [0.485, 0.456, 0.406]
+imagenet_std: [0.229, 0.224, 0.225]
+batch_size: 64
+
+# Frozen Vision Transformer backbone
+backbone:
+  model_name: vit_small_patch14_reg4_dinov2.lvd142m
+  resize_to_size: 224
+  patch_grid: [16, 16]
+  patch_size_px: 14
+  feature_dim: 384
+  l2_normalize: true
+  k_neighbors: 1
+  max_bank_patches: 40000
+  patches_per_slice: null
+
+# Nested 5-fold patient-grouped out-of-fold calibration & blind threshold locking
+calibration:
+  nested_oof_folds: 5
+  z_offset: 3.0
+  fp_budget_cap: 0.25
+  calibration_mode: blind_val_clean
+  split_crc_bound: 2.0
+  split_crc_alpha: 0.125
+  rcps_wsr_bound: 1.0
+  rcps_wsr_alpha: 0.25
+  rcps_wsr_delta: 0.10
+  rcps_wsr_bet_cap: 0.75
+
+# Locked post-processing constants (P2 contralateral symmetry, P3 guided filter, P4 0D persistence)
+postprocess:
+  use_r_fine_shortcut: false
+  guided_radius: 3
+  guided_eps: 0.005
+  use_contralateral_sym: true
+  contra_search_radius: 1
+  sym_lambda0: 0.15
+  sym_beta: 8.0
+  sym_center: 0.18
+  sym_midline_thr: 8.5
+  sym_midline_eta: 1.5
+  det_gaussian_sigma: 1.0
+  use_topological_persistence: true
+  h_pers: 0.85
+
+# Compute & carbon profiling
+profiling:
+  poll_interval_sec: 1.0
+  carbon_intensity_gco2_per_kwh: 475.0
+  ucsf_3d_dx_mm: 1.0
+  ucsf_3d_dy_mm: 1.0
+  ucsf_3d_dz_mm: 5.0
+
+# Structured logging & public results verification
+logging:
+  runs_dir: runs
+  provenance_log: logs/data_provenance.json
+  hf_results_repo: nguyendevwk/ig-align-results

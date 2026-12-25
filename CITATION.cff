@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "If you use IG-Align or its benchmark manifests, please cite this software."
+title: "IG-Align: Zero-Manual-Weight Isometric-Geometric Alignment and Patient-Level Conformal Risk Control for Noise-Robust Unsupervised Brain FLAIR MRI Anomaly Detection"
+type: software
+authors:
+  - name: "IG-Align Authors"
+year: 2026
+version: "1.0.0"
+license: MIT
+repository-code: "https://github.com/nguyendevwk/ig-align"
+url: "https://huggingface.co/datasets/nguyendevwk/ig-align-results"
+keywords:
+  - unsupervised anomaly detection
+  - brain MRI FLAIR
+  - orthogonal Procrustes
+  - translation-invariant wavelet
+  - conformal risk control
