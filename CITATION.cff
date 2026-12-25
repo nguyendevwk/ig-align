@@ -3,7 +3,9 @@ message: "If you use IG-Align or its benchmark manifests, please cite this softw
 title: "IG-Align: Zero-Manual-Weight Isometric-Geometric Alignment and Patient-Level Conformal Risk Control for Noise-Robust Unsupervised Brain FLAIR MRI Anomaly Detection"
 type: software
 authors:
-  - name: "IG-Align Authors"
+  - family-names: "Nguyen"
+    given-names: "Pham"
+    alias: "nguyendevwk"
 year: 2026
 version: "1.0.0"
 license: MIT

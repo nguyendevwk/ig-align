@@ -166,7 +166,7 @@ def main() -> None:
             med_parent.mkdir(parents=True, exist_ok=True)
             print(f"Extracting {dst} -> {med_parent} ...", flush=True)
             with tarfile.open(dst, "r:gz") as tf:
-                tf.extractall(med_parent)
+                tf.extractall(med_parent, filter="data")
 
         prep_dir = args.data_dir / "prepared_brats2021"
         if not (prep_dir / "slices.csv").is_file():

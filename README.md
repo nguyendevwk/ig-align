@@ -81,8 +81,11 @@ python scripts/prepare_datasets.py --config configs/cohorts.yaml --download-open
 
 ```bash
 python scripts/run_benchmark.py --task check
-python scripts/run_benchmark.py --task glioma_holdout --device cuda --output-dir runs/glioma
-python scripts/run_benchmark.py --task ablation --device cuda --output-dir runs/ablation
+python scripts/run_benchmark.py --task glioma_holdout --quick --device cuda --output-dir runs/glioma
+python scripts/run_benchmark.py --task ablation --groups postproc two_stage --quick --device cuda --output-dir runs/ablation
+python scripts/run_benchmark.py --task cross_modality --datasets BrainTumor LAG RSNA --quick --device cuda --output-dir runs/cross_mod
+python scripts/run_benchmark.py --task sensitivity --quick --device cuda --output-dir runs/sensitivity
+python scripts/run_benchmark.py --task profiler --quick --device cuda --output-dir runs/profiler
 ```
 
 Or use [`notebooks/02_run_benchmarks_gpu.ipynb`](notebooks/02_run_benchmarks_gpu.ipynb).
@@ -116,6 +119,8 @@ ig-align/
 └── tests/                         # Fast CPU unit tests (math, conformal risk, degradations, logging)
 ```
 
+**Author:** Pham Nguyen (GitHub: [`nguyendevwk`](https://github.com/nguyendevwk))
+
 ---
 
 ## Citation & License
@@ -126,7 +131,7 @@ ig-align/
 ```bibtex
 @software{ig_align_2026,
   title  = {IG-Align: Zero-Manual-Weight Isometric-Geometric Alignment and Patient-Level Conformal Risk Control for Noise-Robust Unsupervised Brain FLAIR MRI Anomaly Detection},
-  author = {IG-Align Authors},
+  author = {Pham Nguyen},
   year   = {2026},
   url    = {https://github.com/nguyendevwk/ig-align}
 }

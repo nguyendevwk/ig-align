@@ -34,11 +34,20 @@ Third-party medical images are **not redistributed**. Download each cohort direc
 4. **MICCAI WMH 2017:** DataverseNL `10.34894/AECRSD` (registration required; all 80 NIfTI SHA-256 digests recorded in `manifests/dataset_provenance.json`)
 5. **BrainTumor / LAG / RSNA:** See DOIs and MD5 checksums in `configs/cohorts.yaml`
 
-## 3. Execution Scope Note
+## 3. Full End-to-End Execution Coverage (Zero Stubs)
 
-- `scripts/verify_results.py` and `scripts/plot_figures.py` perform full end-to-end **CPU-only verification** against the published raw results hosted on Hugging Face.
-- `benchmarks/glioma_holdout.py` and `benchmarks/ablation_study.py` execute full GPU training-free calibration, memory bank construction, OOF scoring, post-processing, and locked evaluation when official BraTS2021 data is prepared.
-- `benchmarks/baseline_suite.py`, `cross_pathology.py`, `cross_modality.py`, `sensitivity_tost.py`, and `resource_profile.py` register pinned upstream repos, protocols, and structured `RunLogger` manifests linking directly to the complete published 5-seed raw outputs in `nguyendevwk/ig-align-results`.
+All benchmark modules under `benchmarks/` execute real training/calibration/evaluation code and all dataset prep scripts live under `scripts/`:
+
+- `scripts/verify_results.py` & `scripts/plot_figures.py`: Complete **CPU-only verification** against `nguyendevwk/ig-align-results` (SHA-256 checks, patient disjointness, Friedman–Nemenyi identities, 4 publication figures).
+- `benchmarks/glioma_holdout.py` & `benchmarks/glioma_parity.py`: Full Tier 1 evaluation across all 11 physical degradations (BraTS2021 required; UCSF-PDGM Cohort 1 & 2 included automatically when prepared via `scripts/data_prep/`).
+- `benchmarks/ablation_study.py`: Complete 14-variant orthogonal ablation & competitive controls ladder (`--groups postproc two_stage`).
+- `benchmarks/baseline_suite.py`, `benchmarks/dae_rescue.py`, `benchmarks/rd4ad_baseline.py`: Full international SOTA benchmark suite using pinned official upstream repos (`MedIAnomaly`, `BMAD`, `AnomalyDINO`, `anomalydino-dpmm`).
+- `benchmarks/cross_pathology.py`: Full Tier 2 zero-retrain transfer (`ISLES 2022` & `MICCAI WMH 2017`).
+- `benchmarks/cross_modality.py`: Full Tier 3 cross-modality evaluation (`BrainTumor`, `LAG` RGB, `RSNA` chest X-ray; auto-downloads from Zenodo DOI `10.5281/zenodo.12677223`).
+- `benchmarks/sensitivity_tost.py`: Full 25-variant `TOST (±0.02)` equivalence & multi-budget `RCPS-WSR` sweep.
+- `benchmarks/resource_profile.py`: Isolated single-process NVML VRAM/latency/energy profiler & perceptual-hash leakage audit.
+
+Use [`notebooks/02_run_benchmarks_gpu.ipynb`](notebooks/02_run_benchmarks_gpu.ipynb) with `RUN_MODE = "quick_1seed"` or `"full_5seed"` for one-click interactive execution across all tasks.
 
 ## 4. Cryptographic Seeds
 
